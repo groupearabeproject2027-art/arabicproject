@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الرجوع إلى الطفولة — قراءة تحليلية ثلاثية الأبعاد | ليلى أبو زيد</title>
+  <meta name="description" content="مشروع تفاعلي ثلاثي الأبعاد لتحليل السيرة الذاتية الروائية 'الرجوع إلى الطفولة' للكاتبة المغربية ليلى أبو زيد - موجه لتلاميذ التعليم الثانوي التأهيلي." />
+
+  <!-- Google Fonts: Cairo & Amiri -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+            amiri: ['Amiri', 'serif'],
+          },
+          colors: {
+            midnight: '#040914',
+            gold: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              200: '#fef08a',
+            },
+            skyneon: {
+              400: '#38bdf8',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Custom CSS for 3D labels, native dialog animations, glassmorphism & reduced motion -->
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- Three.js Import Map (ES Modules, zero build tools) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body class="bg-[#040914] text-slate-100 font-cairo antialiased selection:bg-amber-500/30 selection:text-amber-200 overflow-hidden">
+
+  <!-- 3D Scene Mount Point -->
+  <main id="scene-container" class="relative w-screen h-dvh overflow-hidden" aria-label="المجسم التفاعلي ثلاثي الأبعاد لرواية الرجوع إلى الطفولة">
+    <!-- WebGL Canvas & CSS2D Overlay are injected here by main.js -->
+
+    <!-- Loading Overlay -->
+    <div id="loader" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#040914] transition-opacity duration-500">
+      <div class="relative w-16 h-16 mb-4 flex items-center justify-center">
+        <div class="absolute inset-0 rounded-full border-2 border-amber-500/20"></div>
+        <div class="absolute inset-0 rounded-full border-t-2 border-amber-400 animate-spin"></div>
+        <span class="text-amber-300 font-bold text-lg">✦</span>
+      </div>
+      <p class="text-amber-200 font-semibold text-base tracking-wide">جارٍ تشييد الفضاء الثلاثي الأبعاد...</p>
+      <p class="text-sky-300/70 text-xs mt-1">الرجوع إلى الطفولة — ليلى أبو زيد</p>
+    </div>
+
+    <!-- Top Glassmorphic HUD -->
+    <header class="pointer-events-none fixed top-0 inset-x-0 z-20 p-3 sm:p-5 flex flex-wrap items-start justify-between gap-3">
+      <!-- Title & Novel Identity -->
+      <div class="pointer-events-auto glass-panel rounded-2xl px-4 py-3 sm:px-5 sm:py-3.5 max-w-md border border-amber-400/25 shadow-[0_8px_32px_rgba(4,9,20,0.75)]">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-300 text-base shadow-[0_0_15px_rgba(245,158,11,0.3)]" aria-hidden="true">❖</span>
+          <div>
+            <h1 class="text-base sm:text-xl font-extrabold text-transparent bg-clip-text bg-gradient-to-l from-amber-200 via-amber-400 to-sky-300 leading-tight">
+              الرجوع إلى الطفولة
+            </h1>
+            <p class="text-[11px] sm:text-xs text-slate-300/90 mt-0.5">
+              السيرة الذاتية للكاتبة المغربية <span class="text-amber-300 font-semibold">ليلى أبو زيد</span> • تحليل أدبي تفاعلي
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scene Controls Toolbar -->
+      <nav aria-label="أدوات التحكم بالمشهد" class="pointer-events-auto flex flex-wrap items-center gap-2">
+        <button id="btn-toggle-rotation" type="button" class="hud-btn" title="إيقاف أو تشغيل الدوران التلقائي">
+          <span id="rotation-icon" aria-hidden="true">⏸</span>
+          <span id="rotation-label" class="hidden sm:inline">إيقاف الدوران</span>
+        </button>
+
+        <button id="btn-toggle-labels" type="button" class="hud-btn" aria-pressed="true" title="إظهار أو إخفاء البطاقات العائمة">
+          <span aria-hidden="true">🏷️</span>
+          <span class="hidden sm:inline">البطاقات</span>
+        </button>
+
+        <button id="btn-reset-camera" type="button" class="hud-btn" title="إعادة ضبط زاوية الكاميرا">
+          <span aria-hidden="true">⌖</span>
+          <span class="hidden sm:inline">المنظور الافتراضي</span>
+        </button>
+
+        <button id="btn-open-index" type="button" class="hud-btn border-sky-400/40 text-sky-200 hover:bg-sky-500/20" title="استعراض جميع المحاور السبعة">
+          <span aria-hidden="true">☰</span>
+          <span>فهرس المحاور</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Bottom Quick-Access Strip & Hint -->
+    <footer class="pointer-events-none fixed bottom-0 inset-x-0 z-20 p-3 sm:p-4 flex flex-col items-center gap-2">
+      <!-- Quick Theme Dots / Pills for Mobile & Keyboard Accessibility -->
+      <div id="quick-pills" class="pointer-events-auto glass-panel rounded-full px-2.5 py-1.5 border border-sky-400/20 flex items-center gap-1.5 overflow-x-auto max-w-full no-scrollbar" role="navigation" aria-label="الانتقال السريع بين طبقات الهرم">
+        <!-- Populated dynamically by main.js -->
+      </div>
+
+      <p class="text-[11px] sm:text-xs text-slate-300/80 bg-[#040914]/70 backdrop-blur-md px-3.5 py-1 rounded-full border border-white/10 text-center">
+        اسحب للتدوير • مرّر للتكبير • انقر على أي طبقة من الهرم المضيء لاستكشاف محورها الأدبي
+      </p>
+    </footer>
+  </main>
+
+  <!-- Glassmorphic Native Modal Dialog for Theme Analysis -->
+  <dialog id="analysis-dialog" closedby="any" aria-labelledby="modal-title" class="glass-dialog m-auto w-[min(94vw,54rem)] max-h-[90dvh] rounded-3xl p-0 text-slate-100 border border-amber-400/30 shadow-[0_25px_70px_rgba(0,0,0,0.85)] overflow-hidden">
+    <div class="flex flex-col max-h-[90dvh]">
+      <!-- Modal Sticky Header -->
+      <div class="relative shrink-0 px-5 py-4 sm:px-7 sm:py-5 border-b border-amber-400/20 bg-gradient-to-l from-amber-500/10 via-[#071226]/90 to-sky-500/10">
+        <div class="flex items-start justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="modal-tier-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40">
+                الطبقة ١
+              </span>
+              <span id="modal-level-tag" class="text-xs text-sky-300/90 font-medium">
+                مجزوءة الأدب المغربي الحديث
+              </span>
+            </div>
+            <h2 id="modal-title" class="text-xl sm:text-2xl font-extrabold text-amber-100 leading-snug">
+              عنوان المحور
+            </h2>
+          </div>
+
+          <button id="btn-close-modal-x" type="button" autofocus aria-label="إغلاق النافذة والعودة إلى المسجد" class="shrink-0 h-9 w-9 rounded-full flex items-center justify-center bg-white/5 hover:bg-amber-500/20 border border-white/15 hover:border-amber-400/50 text-slate-200 transition-colors cursor-pointer">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Scrollable Content -->
+      <div id="modal-body" class="flex-1 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6 space-y-5 custom-scrollbar">
+        <!-- Injected dynamically from themes-data.js -->
+      </div>
+
+      <!-- Modal Sticky Footer -->
+      <div class="shrink-0 px-5 py-3.5 sm:px-7 sm:py-4 border-t border-white/10 bg-[#050d1d]/95 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <button id="btn-prev-theme" type="button" class="modal-nav-btn">
+            <span aria-hidden="true">→</span>
+            <span>المحور السابق</span>
+          </button>
+          <button id="btn-next-theme" type="button" class="modal-nav-btn">
+            <span>المحور التالي</span>
+            <span aria-hidden="true">←</span>
+          </button>
+        </div>
+
+        <button id="btn-return-mosque" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-sm bg-gradient-to-l from-amber-500 to-amber-400 text-[#040914] hover:from-amber-400 hover:to-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.35)] transition-all cursor-pointer">
+          <span aria-hidden="true">🕌</span>
+          <span>العودة إلى المسجد الثلاثي الأبعاد</span>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Index Drawer / Modal for All 7 Themes -->
+  <dialog id="index-dialog" closedby="any" aria-labelledby="index-title" class="glass-dialog m-auto w-[min(92vw,38rem)] max-h-[85dvh] rounded-3xl p-0 text-slate-100 border border-sky-400/30 shadow-[0_25px_70px_rgba(0,0,0,0.85)] overflow-hidden">
+    <div class="flex flex-col max-h-[85dvh]">
+      <div class="shrink-0 px-5 py-4 border-b border-sky-400/20 bg-[#071226]/90 flex items-center justify-between">
+        <div>
+          <h2 id="index-title" class="text-lg sm:text-xl font-extrabold text-sky-200">
+            طبقات الهرم السبعة — محاور الدراسة
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">اختر محوراً للتحليق مباشرة نحو طبقته في القبة الهرمية</p>
+        </div>
+        <button id="btn-close-index" type="button" autofocus aria-label="إغلاق الفهرس" class="h-9 w-9 rounded-full flex items-center justify-center bg-white/5 hover:bg-sky-500/20 border border-white/15 text-slate-200 transition-colors cursor-pointer">
+          ✕
+        </button>
+      </div>
+      <div id="index-list" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-2.5 custom-scrollbar">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
